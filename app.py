@@ -1,8 +1,6 @@
 from flask_openapi3 import OpenAPI, Info, Tag
 from flask_cors import CORS
 from flask import redirect
-from urllib.parse import unquote
-
 from sqlalchemy.exc import IntegrityError
 
 # Ao importar 'models', o script __init__.py é executado, 
@@ -94,12 +92,12 @@ def get_abrigo(path: AbrigoBuscaPorIDSchema):
     """Busca um abrigo específico pelo ID."""
     session = Session()
 
-    # `flask-openapi3`` valida o parâmetro da URL e o adiciona em `path`
+    # `flask-openapi3` valida o parâmetro da URL e o adiciona em `path`
     try:
         abrigo = session.query(Abrigo).filter(Abrigo.id == path.abrigo_id).first()
 
         if not abrigo:
-            return {"message": "Abrigo não encontrado"}, 404
+            return {"message": "Abrigo não encontrado na base."}, 404
         
         return apresenta_abrigo(abrigo), 200
     except Exception as e:
@@ -135,6 +133,24 @@ def add_animal(body: AnimalSchema):
         return apresenta_animal(novo_animal), 201
     except Exception as e:
         session.rollback()
+        return {"message": str(e)}, 400
+    finally:
+        session.close()
+
+@app.get('/animal/<int:animal_id>', tags=[animal_tag],
+         responses={"200": AnimalViewSchema, "404": ErrorSchema})
+def get_animal(path: AnimalBuscaPorIDSchema):
+    """Busca um Animal específico por ID."""
+
+    session = Session()
+    try:
+        animal = session.query(Animal).filter(Animal.id == path.animal_id).first()
+
+        if not animal:
+            return {"message": "Animal não encontrado na base."}, 404
+
+        return apresenta_animal(animal), 200
+    except Exception as e:
         return {"message": str(e)}, 400
     finally:
         session.close()

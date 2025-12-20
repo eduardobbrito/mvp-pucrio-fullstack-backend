@@ -15,6 +15,10 @@ class AnimalBuscaSchema(BaseModel):
     """Define como deve ser a estrutura que representa a busca através do ID do animal."""
     id: int = 1
 
+class AnimalBuscaPorIDSchema(BaseModel):
+    """Define como deve ser a estrutura que representa a busca por ID na rota (path)."""
+    animal_id: int = Field(..., description="ID do animal a ser buscado")
+
 class AnimalViewSchema(BaseModel):
     """Define como um animal será retornado: animal + id."""
     id: int = 1
