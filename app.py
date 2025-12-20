@@ -12,7 +12,7 @@ from schemas.abrigo import *
 from schemas.animal import *
 from schemas.error import ErrorSchema
 
-info = Info(title="API de Gestão de Abrigos e Animais", version="1.0.0")
+info = Info(title="API de Gestão de Animais e Abrigos", version="1.0.0")
 app = OpenAPI(__name__, info=info)
 CORS(app)
 

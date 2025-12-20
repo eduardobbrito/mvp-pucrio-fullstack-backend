@@ -1,4 +1,4 @@
-# MVP Full Stack - Back-end: Gestão de Abrigos e Animais
+# MVP Full Stack - Back-end: Gestão de Animais e Abrigos
 
 Este projeto compõe o back-end do MVP da Pós-Graduação em Engenharia de Software
 (PUC-Rio). Trata-se de uma _API REST_ para gerenciar abrigos e animais
