@@ -1,16 +1,24 @@
 from pydantic import BaseModel, Field
 from typing import List
+from enum import Enum
 from models.animal import Animal
+
+class EspecieEnum(str, Enum):
+    cachorro = "Cachorro"
+    gato = "Gato"
+
+class PorteEnum(str, Enum):
+    pequeno = "Pequeno"
+    medio = "Médio"
+    grande = "Grande"
 
 class AnimalSchema(BaseModel):
     """Define como um novo animal a ser inserido deve ser representado."""
-    # 'ge=0' garante Greater or Equal a 0
-    # 'ge=1' garante Greater or Equal a 1
     abrigo_id: int = Field(..., ge=1, description="ID do abrigo ao qual o animal pertence")
     nome: str = Field(..., description="Nome do animal")
-    especie: str = Field(..., description="Espécie do animal (Ex: Cachorro, Gato)")
+    especie: EspecieEnum = Field(..., description="Espécie do animal (Opções: Cachorro, Gato)")
     idade: int = Field(..., ge=0, description="Idade do animal em anos") 
-    porte: str = Field(..., description="Porte do animal (Pequeno, Médio, Grande)")
+    porte: PorteEnum = Field(..., description="Porte do animal (Opções: Pequeno, Médio, Grande)")
     foto: str = Field(..., description="URL da foto do animal")
 
 class AnimalBuscaSchema(BaseModel):
@@ -25,12 +33,11 @@ class AnimalViewSchema(BaseModel):
     """Define como um animal será retornado: animal + id."""
     id: int = Field(..., ge=1, description="ID único do animal")
     nome: str = Field(..., description="Nome do animal")
-    especie: str = Field(..., description="Espécie do animal")
+    especie: EspecieEnum = Field(..., description="Espécie do animal")
     idade: int = Field(..., ge=0, description="Idade do animal")
-    porte: str = Field(..., description="Porte do animal")
+    porte: PorteEnum = Field(..., description="Porte do animal")
     foto: str = Field(..., description="URL da foto do animal")
     abrigo_id: int = Field(..., ge=1, description="ID do abrigo onde o animal está")
-
 class ListagemAnimaisSchema(BaseModel):
     """Define como uma listagem de animais será retornada."""
     animais: List[AnimalViewSchema]
