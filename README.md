@@ -1,191 +1,80 @@
-# mvp-pucrio-fullstack-backend
+# MVP Full Stack - Back-end: Gestão de Abrigos de Animais
 
-## Passo 1 - modelo de pastas para models, schemas e database
+Este projeto compõe o Back-end do MVP da Pós-Graduação em Engenharia de Software
+(PUC-Rio). O objetivo é fornecer uma API REST para gerenciar abrigos e animais
+disponíveis para adoção. Este repositório deve ser utilizado em conjunto com o
+projeto Front-end.
 
-### Criação das classes abrigo e animal
+## 🏛 Arquitetura e Decisões de Projeto
 
-OBS: Testado através do terminal
+A aplicação segue uma arquitetura baseada em **camadas** e **microsserviços**
+simplificados, respeitando os princípios do **REST** e **SOLID**.
 
-```
-backend on  main [!?] 
-➜ python3                 
-Python 3.12.4 (main, Jun  6 2024, 18:26:44) [Clang 15.0.0 (clang-1500.3.9.4)] on darwin
-Type "help", "copyright", "credits" or "license" for more information.
-Cmd click to launch VS Code Native REPL
->>> from models.abrigo import Abrigo
->>> from models.animal import Animal
->>> 
->>> meu_abrigo = Abrigo(nome="Abrigo da Esperança", endereco="Rua dos Bobos, 0")
->>> 
->>> meu_pet = Animal(nome="Totó", especie="Cachorro", abrigo=meu_abrigo)
->>> 
->>> print(meu_abrigo)
-Abrigo(id=None, nome=Abrigo da Esperança)
->>> 
->>> print(meu_pet)
-Animal(id=None, nome=Totó, cadastro=None)
->>> 
->>> print(meu_pet.abrigo.nome)
-Abrigo da Esperança
->>> 
->>> exit()
-```
+### 1. Organização do Código (Separation of Concerns)
 
-### Passo 2 - schemas e funções
+Para garantir a manutenibilidade e escalabilidade (restrições-chave da Web
+segundo Roy Fielding), o código foi dividido em:
 
-OBS: Testado através do terminal usando comandos `curl`. CRUD completo.
+- **Models (`/models`):** Responsável apenas pela estrutura do banco de dados
+  (ORM com SQLAlchemy). Segue o padrão de Mapeamento Objeto-Relacional.
+- **Schemas (`/schemas`):** Responsável pela validação de entrada e formatação
+  de saída (Serialização com Pydantic). Isso garante que o modelo de banco de
+  dados não seja exposto diretamente, seguindo o Princípio da Responsabilidade
+  Única (SRP).
+- **Rotas (`app.py`):** Atua como o _Controller_ no padrão MVC, recebendo
+  requisições HTTP, processando através dos Models e retornando via Schemas.
 
-```
-backend on  main [!?] 
-➜ curl -X POST http://127.0.0.1:5000/abrigo \
-  -H "Content-Type: application/json" \
-  -d '{"nome": "Abrigo Feliz", "endereco": "Rua A, 100", "responsavel": "João"}'
-{
-  "endereco": "Rua A, 100",
-  "id": 2,
-  "nome": "Abrigo Feliz",
-  "responsavel": "Jo\u00e3o"
-}
+### 2. Tecnologias Utilizadas
 
-backend on  main [!?] 
-➜ curl -X POST http://127.0.0.1:5000/animal \
-  -H "Content-Type: application/json" \
-  -d '{"nome": "Totó", "especie": "Cachorro", "idade": 3, "porte": "Pequeno", "abrigo_id": 1}'
+- **Python 3 & Flask:** Escolhidos conforme orientação da disciplina.
+- **SQLAlchemy:** ORM para abstração do banco de dados.
+- **SQLite:** Banco de dados relacional.
+- **Pydantic:** Para validação de dados de entrada e definição de contratos de
+  interface.
 
-{
-  "abrigo_id": 1,
-  "especie": "Cachorro",
-  "foto": "https://via.placeholder.com/150",
-  "id": 1,
-  "idade": 3,
-  "nome": "Tot\u00f3",
-  "porte": "Pequeno",
-  "status": "Dispon\u00edvel"
-}
+### 3. Funcionalidades (Rotas)
 
-backend on  main [!?] 
-➜ curl -X GET http://127.0.0.1:5000/abrigos
+O sistema implementa o ciclo CRUD completo e vai além do mínimo de 4 rotas
+exigido:
 
-{
-  "abrigos": [
-    {
-      "endereco": "Rua dos Animais, 100",
-      "id": 1,
-      "nome": "Abrigo S\u00e3o Francisco",
-      "responsavel": "Carlos"
-    },
-    {
-      "endereco": "Rua A, 100",
-      "id": 2,
-      "nome": "Abrigo Feliz",
-      "responsavel": "Jo\u00e3o"
-    }
-  ]
-}
+- `POST /abrigo`: Cadastra um novo abrigo (Status 201).
+- `GET /abrigos`: Lista todos os abrigos.
+- `GET /abrigo/<id>`: Busca detalhes de um abrigo específico.
+- `DELETE /abrigo`: Remove um abrigo e, em cascata, todos os animais associados.
+- `POST /animal`: Cadastra um animal vinculado a um abrigo (Foreign Key).
+- `GET /animais`: Lista todos os animais disponíveis.
+- `DELETE /animal`: Remove um animal do sistema.
 
-backend on  main [!?] 
-➜ curl -X GET http://127.0.0.1:5000/animais
+## 🚀 Como Executar
 
-{
-  "animais": [
-    {
-      "abrigo_id": 1,
-      "especie": "Cachorro",
-      "foto": "https://via.placeholder.com/150",
-      "id": 1,
-      "idade": 3,
-      "nome": "Tot\u00f3",
-      "porte": "Pequeno",
-      "status": "Dispon\u00edvel"
-    }
-  ]
-}
+1. Instale as dependências:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Execute a API:
+   ```bash
+   python app.py
+   ```
+3. Acesse `http://127.0.0.1:5000/abrigos` para testar.
 
-backend on  main [!?] 
-➜ curl -X GET http://127.0.0.1:5000/abrigo/1
+> OBS: Ao executar a API diretamente como um script Python, temos controle
+> explícito da execução do servidor Flask com as configurações exatas de `debug`
+> e `port` definidas no arquivo `app.py`.
 
-{
-  "endereco": "Rua dos Animais, 100",
-  "id": 1,
-  "nome": "Abrigo S\u00e3o Francisco",
-  "responsavel": "Carlos"
-}
+### 4. Passo a passo para validação e teste manual
 
-backend on  main [!?] 
-➜ curl -X DELETE "http://127.0.0.1:5000/animal?id=1"
+1. Criar Abrigo (Deve retornar HTTP 201) curl -X POST
+   http://127.0.0.1:5000/abrigo -H "Content-Type: application/json" -d '{"nome":
+   "Abrigo Teste Cascade", "endereco": "Rua X", "responsavel": "Ana"}'
 
-{
-  "message": "Animal removido com sucesso!"
-}
+2. Criar Animal vinculado (Supondo ID do abrigo criado acima seja 1) curl -X
+   POST http://127.0.0.1:5000/animal -H "Content-Type: application/json" -d
+   '{"nome": "Rex Cascade", "abrigo_id": 1, "especie": "Cão", "idade": 5}'
 
-backend on  main [!?] 
-➜ curl -X GET http://127.0.0.1:5000/animais         
+3. Verificar se Animal existe curl -X GET http://127.0.0.1:5000/animais
 
-{
-  "animais": []
-}
+4. Deletar o ABRIGO (Isso deve deletar o animal automaticamente) curl -X DELETE
+   "http://127.0.0.1:5000/abrigo?id=1"
 
-backend on  main [!?] 
-➜ curl -X DELETE "http://127.0.0.1:5000/abrigo?id=1"
-
-{
-  "message": "Abrigo removido com sucesso!"
-}
-
-backend on  main [!?] 
-➜ curl -X GET http://127.0.0.1:5000/abrigo/1        
-
-{
-  "error": "Abrigo n\u00e3o encontrado"
-}
-
-backend on  main [!?] 
-➜ curl -X GET http://127.0.0.1:5000/abrigos 
-{
-  "abrigos": [
-    {
-      "endereco": "Rua A, 100",
-      "id": 2,
-      "nome": "Abrigo Feliz",
-      "responsavel": "Jo\u00e3o"
-    }
-  ]
-}
-
-backend on  main [!?] 
-➜ curl -X POST http://127.0.0.1:5000/animal \
-  -H "Content-Type: application/json" \
-  -d '{"nome": "Totó", "especie": "Cachorro", "idade": 3, "porte": "Pequeno", "abrigo_id": 1}'
-
-{
-  "error": "Abrigo informado n\u00e3o existe"
-}
-
-backend on  main [!?] 
-➜ curl -X POST http://127.0.0.1:5000/animal \
-  -H "Content-Type: application/json" \
-  -d '{"nome": "Totó", "especie": "Cachorro", "idade": 3, "porte": "Pequeno", "abrigo_id": 2}'
-
-{
-  "abrigo_id": 2,
-  "especie": "Cachorro",
-  "foto": "https://via.placeholder.com/150",
-  "id": 1,
-  "idade": 3,
-  "nome": "Tot\u00f3",
-  "porte": "Pequeno",
-  "status": "Dispon\u00edvel"
-}
-
-backend on  main [!?] 
-➜ curl -X DELETE "http://127.0.0.1:5000/abrigo?id=2"
-{
-  "message": "Abrigo removido com sucesso!"
-}
-
-backend on  main [!?] 
-➜ curl -X GET http://127.0.0.1:5000/animais         
-{
-  "animais": []
-}
-```
+5. Verificar se o Animal sumiu (A lista deve vir vazia ou sem o Rex) curl -X GET
+   http://127.0.0.1:5000/animais
