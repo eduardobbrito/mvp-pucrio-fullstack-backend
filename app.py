@@ -2,6 +2,7 @@ from flask_openapi3 import OpenAPI, Info, Tag
 from flask_cors import CORS
 from flask import redirect
 from sqlalchemy.exc import IntegrityError
+from datetime import datetime
 
 # Ao importar 'models', o script __init__.py é executado, 
 # garantindo que o banco e as tabelas sejam criados.
@@ -195,6 +196,29 @@ def delete_animal(query: AnimalBuscaSchema):
         return {"message": str(e)}, 400
     finally:
         session.close()
+
+@app.put('/animal/adotar', tags=[animal_tag],
+         responses={"200": AnimalViewSchema, "404": ErrorSchema})
+def adotar_animal(body: AnimalBuscaSchema):
+    """Atualiza o status de um animal para 'Adotado'."""
+    session = Session()
+    
+    animal = session.query(Animal).filter(Animal.id == body.id).first()
+
+    if not animal:
+        error_msg = "Animal não encontrado na base."
+        return {"message": error_msg}, 404
+
+    animal.status = "Adotado"
+    animal.data_adocao = datetime.now()
+    
+    try:
+        session.commit()
+        return apresenta_animal(animal), 200
+        
+    except Exception as e:
+        session.rollback()
+        return {"message": "Erro ao processar adoção"}, 400
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
