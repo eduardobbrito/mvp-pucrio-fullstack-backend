@@ -10,6 +10,10 @@ disponíveis para adoção. Este repositório deve ser utilizado em conjunto com
 A aplicação segue uma arquitetura baseada em **camadas** e **microsserviços**
 simplificados, respeitando os princípios do **REST** e **SOLID**.
 
+O projeto já inclui um banco de dados SQLite populado para facilitar os testes.
+Caso prefira iniciar do zero, basta deletar o arquivo database.db e reiniciar a
+aplicação.
+
 ### 1. Organização do Código (Separation of Concerns)
 
 Para garantir a manutenibilidade e escalabilidade (restrições-chave da Web
