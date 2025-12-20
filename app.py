@@ -1,11 +1,11 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from models import Session, Abrigo
-from schemas.abrigo import AbrigoSchema
+from models import Session, Abrigo, Animal
+from schemas.abrigo import AbrigoSchema, apresenta_abrigo, apresenta_abrigos
+from schemas.animal import AnimalSchema, apresenta_animal, apresenta_animais
 
 # Ao importar 'models', o script __init__.py é executado, 
 # garantindo que o banco e as tabelas sejam criados.
-from models import *
 
 app = Flask(__name__)
 CORS(app)
@@ -13,6 +13,8 @@ CORS(app)
 @app.route("/")
 def hello():
     return "API de Pets rodando com sucesso!"
+
+# ------------------- ROTAS DE ABRIGO -------------------
 
 @app.route('/abrigo', methods=['POST'])
 def add_abrigo():
@@ -23,9 +25,10 @@ def add_abrigo():
     try:
         abrigo_data = AbrigoSchema(**data)
     except ValueError as e:
+        # Se falhar aqui, retorna erro imediatamente e nem abre conexão
         return jsonify({"error": str(e)}), 400
 
-    # Cria a sessão com o banco
+    # Cria a sessão com o banco apenas se a validação passou
     session = Session()
     
     try:
@@ -40,7 +43,7 @@ def add_abrigo():
         session.add(novo_abrigo)
         session.commit()
         
-        return jsonify({"message": "Abrigo cadastrado!", "id": novo_abrigo.id}), 200
+        return jsonify(apresenta_abrigo(novo_abrigo)), 200
         
     except Exception as e:
         session.rollback()
@@ -54,21 +57,9 @@ def get_abrigos():
     try:
         # Busca todos os registros da tabela Abrigo
         abrigos = session.query(Abrigo).all()
-        
-        # Converte a lista de objetos para uma lista de dicionários
-        result = []
-        for abrigo in abrigos:
-            result.append({
-                "id": abrigo.id,
-                "nome": abrigo.nome,
-                "endereco": abrigo.endereco,
-                "responsavel": abrigo.responsavel
-            })
-            
-        return jsonify(result), 200
-        
-    except Exception as e:
-        return jsonify({"error": str(e)}), 400
+
+        # Retorna a lista formatada {"abrigos": [...]}
+        return jsonify(apresenta_abrigos(abrigos)), 200
     finally:
         session.close()
 
@@ -76,7 +67,7 @@ def get_abrigos():
 def delete_abrigo():
     # Pega o ID do abrigo que será deletado dos parâmetros da URL
     abrigo_id = request.args.get('id')
-    
+
     session = Session()
     try:
         # Busca o abrigo pelo ID
@@ -90,7 +81,7 @@ def delete_abrigo():
         session.commit()
         
         return jsonify({"message": "Abrigo removido com sucesso!"}), 200
-        
+    
     except Exception as e:
         session.rollback()
         return jsonify({"error": str(e)}), 400
@@ -103,18 +94,72 @@ def get_abrigo(abrigo_id):
     try:
         # Busca um abrigo específico pelo ID
         abrigo = session.query(Abrigo).filter(Abrigo.id == abrigo_id).first()
-        
+
         if not abrigo:
             return jsonify({"error": "Abrigo não encontrado"}), 404
+        return jsonify(apresenta_abrigo(abrigo)), 200
+    finally:
+        session.close()
+
+# ------------------- ROTAS DE ANIMAL -------------------
+
+@app.route('/animal', methods=['POST'])
+def add_animal():
+    data = request.json
+    try:
+        # Valida dados de entrada
+        animal_data = AnimalSchema(**data)
+        session = Session()
         
-        return jsonify({
-            "id": abrigo.id,
-            "nome": abrigo.nome,
-            "endereco": abrigo.endereco,
-            "responsavel": abrigo.responsavel
-        }), 200
-        
+        # Verifica se o abrigo existe antes de adicionar o animal
+        abrigo = session.query(Abrigo).filter(Abrigo.id == animal_data.abrigo_id).first()
+        if not abrigo:
+            return jsonify({"error": "Abrigo informado não existe"}), 400
+
+        # Adiciona o novo animal
+        novo_animal = Animal(
+            nome=animal_data.nome,
+            especie=animal_data.especie,
+            idade=animal_data.idade,
+            porte=animal_data.porte,
+            foto=animal_data.foto,
+            abrigo_id=animal_data.abrigo_id
+        )
+        session.add(novo_animal)
+        session.commit()
+        return jsonify(apresenta_animal(novo_animal)), 200
     except Exception as e:
+        session.rollback()
+        return jsonify({"error": str(e)}), 400
+    finally:
+        session.close()
+
+@app.route('/animais', methods=['GET'])
+def get_animais():
+    session = Session()
+    try:
+        # Busca todos os registros da tabela Animal
+        animais = session.query(Animal).all()
+        return jsonify(apresenta_animais(animais)), 200
+    finally:
+        session.close()
+
+@app.route('/animal', methods=['DELETE'])
+def delete_animal():
+    # Pega o ID do animal que será deletado dos parâmetros da URL
+    animal_id = request.args.get('id')
+    session = Session()
+    try:
+        # Busca o animal pelo ID
+        animal = session.query(Animal).filter(Animal.id == animal_id).first()
+        if not animal:
+            return jsonify({"error": "Animal não encontrado"}), 404
+        # Deleta e confirma (commit)
+        session.delete(animal)
+        session.commit()
+        return jsonify({"message": "Animal removido com sucesso!"}), 200
+    except Exception as e:
+        session.rollback()
         return jsonify({"error": str(e)}), 400
     finally:
         session.close()
