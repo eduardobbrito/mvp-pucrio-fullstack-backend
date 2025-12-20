@@ -18,8 +18,10 @@ CORS(app)
 
 # Tags para agrupamento das rotas na doc
 home_tag = Tag(name="Documentação", description="Documentação com Swagger")
-abrigo_tag = Tag(name="Abrigo", description="Adição, visualização e remoção de abrigos à base")
-animal_tag = Tag(name="Animal", description="Adição, visualização e remoção de animais à base")
+get_tag = Tag(name="GET - Consultas", description="Operações de leitura e consulta de dados")
+post_tag = Tag(name="POST - Criação", description="Operações de criação de novos recursos")
+put_tag = Tag(name="PUT - Atualização", description="Operações de atualização de recursos existentes")
+delete_tag = Tag(name="DELETE - Remoção", description="Operações de remoção de recursos")
 
 @app.get('/', tags=[home_tag])
 def home():
@@ -28,7 +30,7 @@ def home():
 
 # ------------------- ROTAS DE ABRIGO -------------------
 
-@app.post('/abrigo', tags=[abrigo_tag],
+@app.post('/abrigo', tags=[post_tag],
           responses={"201": AbrigoViewSchema, "409": ErrorSchema, "400": ErrorSchema})
 def add_abrigo(body: AbrigoSchema):
     """Adiciona um novo Abrigo."""
@@ -54,7 +56,7 @@ def add_abrigo(body: AbrigoSchema):
     finally:
         session.close()
 
-@app.get('/abrigos', tags=[abrigo_tag],
+@app.get('/abrigos', tags=[get_tag],
          responses={"200": ListagemAbrigosSchema, "404": ErrorSchema})
 def get_abrigos():
     """Retorna listagem de todos os abrigos."""
@@ -67,11 +69,11 @@ def get_abrigos():
     finally:
         session.close()
 
-@app.delete('/abrigo', tags=[abrigo_tag],
+@app.delete('/abrigo/<abrigo_id>', tags=[delete_tag],
             responses={"200": AbrigoDelSchema, "404": ErrorSchema})
-def delete_abrigo(query: AbrigoBuscaSchema):
+def delete_abrigo(path: AbrigoBuscaPorIDSchema):
     """Deleta um abrigo a partir do id informado e, em cascata, seus animais."""
-    abrigo_id = query.id
+    abrigo_id = path.abrigo_id
     session = Session()
     try:
         abrigo = session.query(Abrigo).filter(Abrigo.id == abrigo_id).first()
@@ -87,7 +89,7 @@ def delete_abrigo(query: AbrigoBuscaSchema):
     finally:
         session.close()
 
-@app.get('/abrigo/<abrigo_id>', tags=[abrigo_tag],
+@app.get('/abrigo/<abrigo_id>', tags=[get_tag],
          responses={"200": AbrigoViewSchema, "404": ErrorSchema})
 def get_abrigo(path: AbrigoBuscaPorIDSchema):
     """Busca um abrigo específico pelo ID."""
@@ -108,7 +110,7 @@ def get_abrigo(path: AbrigoBuscaPorIDSchema):
 
 # ------------------- ROTAS DE ANIMAL -------------------
 
-@app.post('/animal', tags=[animal_tag],
+@app.post('/animal', tags=[post_tag],
           responses={"201": AnimalViewSchema, "400": ErrorSchema})
 def add_animal(body: AnimalSchema):
     """Cria um novo animal vinculado a um abrigo."""
@@ -145,7 +147,7 @@ def add_animal(body: AnimalSchema):
     finally:
         session.close()
 
-@app.get('/animal/<animal_id>', tags=[animal_tag],
+@app.get('/animal/<animal_id>', tags=[get_tag],
          responses={"200": AnimalViewSchema, "404": ErrorSchema})
 def get_animal(path: AnimalBuscaPorIDSchema):
     """Busca um Animal específico por ID."""
@@ -163,7 +165,7 @@ def get_animal(path: AnimalBuscaPorIDSchema):
     finally:
         session.close()
 
-@app.get('/animais', tags=[animal_tag],
+@app.get('/animais', tags=[get_tag],
          responses={"200": ListagemAnimaisSchema, "404": ErrorSchema})
 def get_animais():
     """Retorna listagem de todos os animais."""
@@ -176,11 +178,11 @@ def get_animais():
     finally:
         session.close()
 
-@app.delete('/animal', tags=[animal_tag],
+@app.delete('/animal/<animal_id>', tags=[delete_tag],
             responses={"200": AnimalDelSchema, "404": ErrorSchema})
-def delete_animal(query: AnimalBuscaSchema):
+def delete_animal(path: AnimalBuscaPorIDSchema):
     """Deleta um animal específico a partir do ID informado."""
-    animal_id = query.id
+    animal_id = path.animal_id
     session = Session()
 
     # Busca o animal pelo ID
@@ -198,14 +200,14 @@ def delete_animal(query: AnimalBuscaSchema):
     finally:
         session.close()
 
-@app.put('/animal/adotar', tags=[animal_tag],
+@app.put('/animal/<animal_id>/adotar', tags=[put_tag],
          responses={"200": AnimalViewSchema, "404": ErrorSchema})
-def adotar_animal(body: AnimalBuscaSchema):
+def adotar_animal(path: AnimalBuscaPorIDSchema):
     """Atualiza o status de um animal para 'Adotado'."""
     session = Session()
     
     try:
-        animal = session.query(Animal).filter(Animal.id == body.id).first()
+        animal = session.query(Animal).filter(Animal.id == path.animal_id).first()
 
         if not animal:
             error_msg = "Animal não encontrado na base."
