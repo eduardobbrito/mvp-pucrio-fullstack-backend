@@ -1,16 +1,16 @@
-# models/__init__.py é autossuficiente, ao importar algo, garante que o banco existe e está conectado
+# models/__init__.py é autossuficiente.
+# Ao importar algo, garante que o banco existe e está conectado.
 
 from sqlalchemy_utils import database_exists, create_database
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import os
 
-# Importa os modelos
+# Importa os elementos do banco para que o SQLAlchemy os reconheça
 from models.base import Base
 from models.abrigo import Abrigo
 from models.animal import Animal
 
-# Define o caminho do banco de dados
 db_path = "database/"
 
 # Cria o diretório 'database' caso não exista
@@ -18,11 +18,10 @@ db_path = "database/"
 if not os.path.exists(db_path):
    os.makedirs(db_path)
 
-# String da url de conexão local com o SQLite
 db_url = 'sqlite:///%s/db.sqlite3' % db_path
 
 # Cria a engine de conexão com o banco
-engine = create_engine(db_url, echo=True)
+engine = create_engine(db_url, echo=False)
 
 # Instancia um criador de seção com o banco
 Session = sessionmaker(bind=engine)

@@ -55,7 +55,7 @@ exigido:
    ```bash
    python app.py
    ```
-3. Acesse `http://127.0.0.1:5000/abrigos` para testar.
+3. Acesse a documentação Swagger em: http://127.0.0.1:5000/
 
 > OBS: Ao executar a API diretamente como um script Python, temos controle
 > explícito da execução do servidor Flask com as configurações exatas de `debug`
