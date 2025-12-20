@@ -24,8 +24,8 @@ class AnimalSchema(BaseModel):
     especie: EspecieEnum = Field(..., description="Espécie do animal (Opções: Cachorro, Gato)")
     idade: int = Field(..., ge=0, description="Idade do animal em anos") 
     porte: PorteEnum = Field(..., description="Porte do animal (Opções: Pequeno, Médio, Grande)")
-    foto: str = Field(..., description="URL da foto do animal")
-    status: StatusEnum = Field(..., description="Status do animal (Opções: Disponível, Adotado)")
+    foto: Optional[str] = Field(None, description="URL da foto do animal (opcional)")
+    status: StatusEnum = Field(StatusEnum.disponivel, description="Status do animal (Opções: Disponível, Adotado)")
     data_adocao: Optional[datetime] = Field(None, description="Data de adoção do animal")
 
 class AnimalBuscaSchema(BaseModel):
@@ -42,9 +42,9 @@ class AnimalViewSchema(BaseModel):
     especie: EspecieEnum = Field(..., description="Espécie do animal")
     idade: int = Field(..., ge=0, description="Idade do animal")
     porte: PorteEnum = Field(..., description="Porte do animal")
-    foto: str = Field(..., description="URL da foto do animal")
-    abrigo_id: int = Field(..., ge=1, description="ID do abrigo ao qual o animal pertence"),
-    status: StatusEnum = Field(..., description="Status do animal (Opções: Disponível, Adotado)"),
+    foto: Optional[str] = Field(None, description="URL da foto do animal")
+    abrigo_id: int = Field(..., ge=1, description="ID do abrigo ao qual o animal pertence")
+    status: StatusEnum = Field(..., description="Status do animal (Opções: Disponível, Adotado)")
     data_adocao: Optional[datetime] = None 
 
 class ListagemAnimaisSchema(BaseModel):
@@ -64,9 +64,10 @@ def apresenta_animal(animal: Animal):
         "especie": animal.especie,
         "idade": animal.idade,
         "porte": animal.porte,
-        "foto": animal.foto,
+        "foto": animal.foto if animal.foto else None,
         "abrigo_id": animal.abrigo_id,
         "status": animal.status,
+        "data_adocao": animal.data_adocao
     }
 
 def apresenta_animais(animais: List[Animal]):
@@ -79,9 +80,10 @@ def apresenta_animais(animais: List[Animal]):
             "especie": animal.especie,
             "idade": animal.idade,
             "porte": animal.porte,
-            "foto": animal.foto,
+            "foto": animal.foto if animal.foto else None,
             "abrigo_id": animal.abrigo_id,
             "status": animal.status,
+            "data_adocao": animal.data_adocao
         })
 
     return {"animais": result}

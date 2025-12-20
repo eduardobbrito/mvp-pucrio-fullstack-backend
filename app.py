@@ -125,8 +125,9 @@ def add_animal(body: AnimalSchema):
             especie=body.especie,
             idade=body.idade,
             porte=body.porte,
-            foto=body.foto,
-            abrigo_id=body.abrigo_id
+            foto=body.foto if body.foto else None,
+            abrigo_id=body.abrigo_id,
+            status=body.status
         )
 
         session.add(novo_animal)
@@ -203,22 +204,24 @@ def adotar_animal(body: AnimalBuscaSchema):
     """Atualiza o status de um animal para 'Adotado'."""
     session = Session()
     
-    animal = session.query(Animal).filter(Animal.id == body.id).first()
-
-    if not animal:
-        error_msg = "Animal não encontrado na base."
-        return {"message": error_msg}, 404
-
-    animal.status = "Adotado"
-    animal.data_adocao = datetime.now()
-    
     try:
+        animal = session.query(Animal).filter(Animal.id == body.id).first()
+
+        if not animal:
+            error_msg = "Animal não encontrado na base."
+            return {"message": error_msg}, 404
+
+        animal.status = "Adotado"
+        animal.data_adocao = datetime.now()
+        
         session.commit()
         return apresenta_animal(animal), 200
         
     except Exception as e:
         session.rollback()
         return {"message": "Erro ao processar adoção"}, 400
+    finally:
+        session.close()
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
