@@ -71,10 +71,7 @@ def get_abrigos():
 @app.delete('/abrigo', tags=[abrigo_tag],
             responses={"200": AbrigoDelSchema, "404": ErrorSchema})
 def delete_abrigo(query: AbrigoBuscaSchema):
-    """
-    Deleta um abrigo a partir do id informado e,
-    em cascata, seus animais.
-    """
+    """Deleta um abrigo a partir do id informado e, em cascata, seus animais."""
     abrigo_id = query.id
     session = Session()
     try:
