@@ -44,7 +44,7 @@ def add_abrigo(body: AbrigoSchema):
 
     except IntegrityError as e:
         session.rollback()
-        error_msg = "Abrigo de mesmo nome já salvo na base."
+        error_msg = "Abrigo de mesmo nome e endereço já salvo na base."
         return {"message": error_msg}, 409
 
     except Exception as e:
@@ -131,6 +131,12 @@ def add_animal(body: AnimalSchema):
         session.add(novo_animal)
         session.commit()
         return apresenta_animal(novo_animal), 201
+    
+    except IntegrityError as e:
+        session.rollback()
+        error_msg = "Animal de mesmo nome e espécie já salvo no abrigo."
+        return {"message": error_msg}, 409
+
     except Exception as e:
         session.rollback()
         return {"message": str(e)}, 400

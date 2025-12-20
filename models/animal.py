@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Integer, DateTime, ForeignKey
+from sqlalchemy import Column, String, Integer, DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from models.base import Base
@@ -21,6 +21,9 @@ class Animal(Base):
         abrigo (Abrigo): Objeto de relacionamento com a tabela Abrigo.
     """
     __tablename__ = 'animal'
+    __table_args__ = (
+        UniqueConstraint('nome', 'especie', 'abrigo_id', name='uc_animal_nome_especie_abrigo'),
+    )
 
     id = Column(Integer, primary_key=True)
     nome = Column(String(140), nullable=False)

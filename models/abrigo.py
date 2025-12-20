@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Integer
+from sqlalchemy import Column, String, Integer, UniqueConstraint
 from sqlalchemy.orm import relationship
 from models.base import Base
 
@@ -14,6 +14,9 @@ class Abrigo(Base):
         animais (list): Lista de animais associados a este abrigo.
     """
     __tablename__ = 'abrigo'
+    __table_args__ = (
+        UniqueConstraint('nome', 'endereco', name='uc_abrigo_nome_endereco'),
+    )
 
     id = Column(Integer, primary_key=True)
     nome = Column(String(140))

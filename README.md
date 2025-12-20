@@ -81,7 +81,5 @@ exigido:
 
 ## To-Do
 
-1. Adicionar _Restrições de Integridade_ composta para impedir duplicidade nos
-   cadastros de Animais e Abrigos
-2. Paginação.
-3. Dockerfile
+1. Paginação.
+2. Dockerfile
