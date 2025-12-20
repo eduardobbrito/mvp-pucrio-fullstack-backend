@@ -1,9 +1,9 @@
-# MVP Full Stack - Back-end: Gestão de Abrigos de Animais
+# MVP Full Stack - Back-end: Gestão de Abrigos e Animais
 
-Este projeto compõe o Back-end do MVP da Pós-Graduação em Engenharia de Software
-(PUC-Rio). O objetivo é fornecer uma API REST para gerenciar abrigos e animais
+Este projeto compõe o back-end do MVP da Pós-Graduação em Engenharia de Software
+(PUC-Rio). Trata-se de uma _API REST_ para gerenciar abrigos e animais
 disponíveis para adoção. Este repositório deve ser utilizado em conjunto com o
-projeto Front-end.
+[projeto Front-end](https://github.com/eduardobbrito/mvp-pucrio-fullstack-frontend).
 
 ## 🏛 Arquitetura e Decisões de Projeto
 
@@ -53,7 +53,7 @@ exigido:
    ```
 2. Execute a API:
    ```bash
-   python app.py
+   python3 app.py
    ```
 3. Acesse a documentação Swagger em: http://127.0.0.1:5000/
 
