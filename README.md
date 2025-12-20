@@ -78,3 +78,8 @@ exigido:
 
 5. Verificar se o Animal sumiu (A lista deve vir vazia ou sem o Rex) curl -X GET
    http://127.0.0.1:5000/animais
+
+## To-Do
+
+1. Adicionar _Restrições de Integridade_ composta para impedir duplicidade nos
+   cadastros de Animais e Abrigos

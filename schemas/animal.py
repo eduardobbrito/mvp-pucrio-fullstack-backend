@@ -4,31 +4,32 @@ from models.animal import Animal
 
 class AnimalSchema(BaseModel):
     """Define como um novo animal a ser inserido deve ser representado."""
-    abrigo_id: int = 1
-    nome: str = "Rex"
-    especie: str = "Cachorro"
-    idade: int = 2
-    porte: str = "Médio"
-    foto: str = "https://via.placeholder.com/150"
+    # 'ge=0' garante Greater or Equal a 0
+    # 'ge=1' garante Greater or Equal a 1
+    abrigo_id: int = Field(..., ge=1, description="ID do abrigo ao qual o animal pertence")
+    nome: str = Field(..., description="Nome do animal")
+    especie: str = Field(..., description="Espécie do animal (Ex: Cachorro, Gato)")
+    idade: int = Field(..., ge=0, description="Idade do animal em anos") 
+    porte: str = Field(..., description="Porte do animal (Pequeno, Médio, Grande)")
+    foto: str = Field(..., description="URL da foto do animal")
 
 class AnimalBuscaSchema(BaseModel):
-    """Define como deve ser a estrutura que representa a busca através do ID do animal."""
-    id: int = 1
+    """Define como deve ser a estrutura que representa a busca através do ID na query string."""
+    id: int = Field(..., ge=1, description="ID do animal a ser buscado")
 
 class AnimalBuscaPorIDSchema(BaseModel):
     """Define como deve ser a estrutura que representa a busca por ID na rota (path)."""
-    animal_id: int = Field(..., description="ID do animal a ser buscado")
+    animal_id: int = Field(..., ge=1, description="ID do animal a ser buscado")
 
 class AnimalViewSchema(BaseModel):
     """Define como um animal será retornado: animal + id."""
-    id: int = 1
-    nome: str = "Rex"
-    especie: str = "Cachorro"
-    idade: int = 2
-    porte: str = "Grande"
-    foto: str = "url_da_foto"
-    status: str = "Disponível"
-    abrigo_id: int = 1
+    id: int = Field(..., ge=1, description="ID único do animal")
+    nome: str = Field(..., description="Nome do animal")
+    especie: str = Field(..., description="Espécie do animal")
+    idade: int = Field(..., ge=0, description="Idade do animal")
+    porte: str = Field(..., description="Porte do animal")
+    foto: str = Field(..., description="URL da foto do animal")
+    abrigo_id: int = Field(..., ge=1, description="ID do abrigo onde o animal está")
 
 class ListagemAnimaisSchema(BaseModel):
     """Define como uma listagem de animais será retornada."""
@@ -36,25 +37,8 @@ class ListagemAnimaisSchema(BaseModel):
 
 class AnimalDelSchema(BaseModel):
     """Define como deve ser a estrutura do dado retornado após uma requisição de remoção."""
-    message: str
-    nome: str
-
-def apresenta_animais(animais: List[Animal]):
-    """Retorna uma representação do animal seguindo o schema definido em AnimalViewSchema."""
-    result = []
-    for animal in animais:
-        result.append({
-            "id": animal.id,
-            "nome": animal.nome,
-            "especie": animal.especie,
-            "idade": animal.idade,
-            "porte": animal.porte,
-            "foto": animal.foto,
-            "status": animal.status,
-            "abrigo_id": animal.abrigo_id
-        })
-
-    return {"animais": result}
+    message: str = Field(..., description="Mensagem de status da operação")
+    nome: str = Field(..., description="Nome do animal que foi removido")
 
 def apresenta_animal(animal: Animal):
     """Retorna uma representação do animal seguindo o schema definido em AnimalViewSchema."""
@@ -65,6 +49,21 @@ def apresenta_animal(animal: Animal):
         "idade": animal.idade,
         "porte": animal.porte,
         "foto": animal.foto,
-        "status": animal.status,
         "abrigo_id": animal.abrigo_id
     }
+
+def apresenta_animais(animais: List[Animal]):
+    """Retorna uma representação da listagem de animais seguindo o schema definido em ListagemAnimaisSchema."""
+    result = []
+    for animal in animais:
+        result.append({
+            "id": animal.id,
+            "nome": animal.nome,
+            "especie": animal.especie,
+            "idade": animal.idade,
+            "porte": animal.porte,
+            "foto": animal.foto,
+            "abrigo_id": animal.abrigo_id
+        })
+
+    return {"animais": result}

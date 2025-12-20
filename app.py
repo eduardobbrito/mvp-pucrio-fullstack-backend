@@ -86,7 +86,7 @@ def delete_abrigo(query: AbrigoBuscaSchema):
     finally:
         session.close()
 
-@app.get('/abrigo/<int:abrigo_id>', tags=[abrigo_tag],
+@app.get('/abrigo/<abrigo_id>', tags=[abrigo_tag],
          responses={"200": AbrigoViewSchema, "404": ErrorSchema})
 def get_abrigo(path: AbrigoBuscaPorIDSchema):
     """Busca um abrigo específico pelo ID."""
@@ -137,7 +137,7 @@ def add_animal(body: AnimalSchema):
     finally:
         session.close()
 
-@app.get('/animal/<int:animal_id>', tags=[animal_tag],
+@app.get('/animal/<animal_id>', tags=[animal_tag],
          responses={"200": AnimalViewSchema, "404": ErrorSchema})
 def get_animal(path: AnimalBuscaPorIDSchema):
     """Busca um Animal específico por ID."""
